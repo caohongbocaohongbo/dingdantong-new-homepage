@@ -51,7 +51,7 @@
     [...ambientRegions, ...keywords].forEach(element => visibility.observe(element));
   } else [...ambientRegions, ...keywords].forEach(element => element.classList.add('motion-in-view'));
 
-  // 指针坐标只在真实鼠标输入时更新；不启用全页渲染循环。
+  // 输入框保留聚焦反馈；鼠标拖尾由独立的 cursor-fluid.js 按需绘制。
   const goal = node('343:4737');
   goal?.classList.add('motion-goal');
   // 参考逐字显现和块状光标，只动画空白提示，真实输入始终交给 textarea。
@@ -123,21 +123,6 @@
   }
   const cards = ['412:5645', '425:6185', '412:5774'].map(node).filter(Boolean);
   cards.forEach(element => element.classList.add('motion-spotlight'));
-  for (const element of [goal, ...cards].filter(Boolean)) {
-    let frame = 0, point = null;
-    element.addEventListener('pointermove', event => {
-      if (!fine.matches || event.pointerType !== 'mouse' || reduced.matches) return;
-      point = { x: event.clientX, y: event.clientY };
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const rect = element.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        element.style.setProperty('--pointer-x', `${(point.x - rect.left) / rect.width * 100}%`);
-        element.style.setProperty('--pointer-y', `${(point.y - rect.top) / rect.height * 100}%`);
-      });
-    }, { passive: true });
-  }
   $$('button[data-action]').filter(button => ['register','login','contact','upgrade','api'].includes(button.dataset.action))
     .forEach(button => {
       button.classList.add('motion-cta');
